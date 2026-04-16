@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mintly Syria - محول العملات والديون</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;600;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* === متغيرات الألوان === */
+        :root {
+            --bg-body: #f0f2f5;
+            --bg-card: #ffffff;
+            --bg-header: #ffffff;
+            --bg-input: #f4f6f8;
+            --text-main: #2c3e50;
+            --text-input: #2c3e50;
+            --text-muted: #7f8c8d;
+            --border: #e0e0e0;
+            --accent: #d4a017; 
+            --accent-hover: #b8940f;
+            --accent-glow: rgba(212, 160, 23, 0.2);
+            --result-color: #d4a017;
+            --radius: 18px;
+            --font-numbers: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --header-height: 80px;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #0f0f0f;
+            --bg-card: #1a1a1a;
+            --bg-header: #141414;
+            --bg-input: #252525;
+            --text-main: #ffd700;
+            --text-input: #ffd700;
+            --text-muted: #b0b0b0;
+            --border: #333;
+            --accent: #ffb700;
+            --accent-hover: #ffcc00;
+            --accent-glow: rgba(255, 183, 0, 0.15);
+            --result-color: #ffd700;
+            --shadow: 0 20px 40px rgba(0,0,0,0.7);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior: none;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            background-image: radial-gradient(circle at 50% -20%, var(--accent-glow) 0%, transparent 60%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            width: 100%;
+            padding-top: calc(var(--header-height) + 20px);
+            padding-bottom: 20px;
+            overflow-x: hidden;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .main-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-height);
+            background-color: var(--bg-header);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-text {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: none; 
+        }
+        
+        .theme-toggle {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+        }
+        .theme-toggle:hover {
+            background-color: var(--bg-input);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            background: rgba(128, 128, 128, 0.1);
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 30px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .nav-btn.active {
+            background: var(--accent);
+            color: #000;
+            box-shadow: 0 2px 10px var(--accent-glow);
+            font-weight: 800;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            min-height: 60vh; 
+            height: auto;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 20px; 
+            box-shadow: var(--shadow);
+            margin: 0 auto;
+            position: relative;
+            display: flex;
+            flex-direction: column; 
+            overflow: visible;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        h1 {
+            text-align: center;
+            font-weight: 900;
+            font-size: 1.5rem; 
+            margin-bottom: 15px; 
+            color: var(--text-main);
+            text-shadow: 0 0 10px var(--accent-glow);
+            letter-spacing: -0.5px;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .view-section {
+            display: none;
+            flex-direction: column;
+            height: auto;
+            overflow: visible;
+            position: relative;
+        }
+        
+        .view-section.active-view {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .scrollable-area {
+            display: block;
+            overflow: visible;
+            height: auto;
+            width: 100%;
+        }
+        
+        .content-wrapper {
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 20px;
+        }
+        
+        .input-group { margin-bottom: 10px; position: relative; }
+        
+        label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+            font-weight: 600;
+            padding-right: 5px;
+            user-select: none;
+        }
+
+        .styled-input, .styled-select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+            color: var(--text-input);
+            padding: 12px 15px; 
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            font-family: 'Cairo', sans-serif;
+            direction: ltr;
+            text-align: right;
+            outline: none;
+            transition: border-color 0.3s;
+            appearance: none; 
+            -moz-appearance: textfield;
+        }
+        
+        .styled-select {
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23ffd700%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: left .7em top 50%;
+            background-size: .65em auto;
+            cursor: pointer;
+        }
+
+        .styled-input::-webkit-outer-spin-button,
+        .styled-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .styled-input:focus, .styled-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .custom-select-wrapper { position: relative; user-select: none; width: 100%; z-index: 100; }
+        .custom-select { position: relative; display: flex; flex-direction: column; }
+        
+        .custom-select__trigger {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 15px; 
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .custom-select__trigger:hover { border-color: var(--border); }
+        .custom-select.open .custom-select__trigger {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .arrow { font-size: 0.7rem; color: var(--text-muted); transition: transform 0.3s; pointer-events: none;}
+        .custom-select.open .arrow { transform: rotate(180deg); }
+
+        .custom-options {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 90%;
+            max-width: 350px;
+            background: var(--bg-card);
+            border: 2px solid var(--accent);
+            border-radius: 20px;
+            box-shadow: 0 0 0 1000px rgba(0,0,0,0.8);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 10px;
+        }
+        .custom-select.open .custom-options {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
+        }
+
+        .custom-option {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 1px solid rgba(128,128,128,0.1);
+        }
+        .custom-option:last-child { border-bottom: none; }
+        .custom-option:hover {
+            background-color: var(--accent-glow);
+            color: var(--text-main);
+            padding-right: 25px;
+        }
+        .custom-option.selected {
+            color: var(--accent);
+            background-color: var(--accent-glow);
+        }
+
+        .flag-icon {
+            width: 32px;
+            height: 24px;
+            object-fit: contain; 
+            border-radius: 4px;
+            margin-left: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            background-color: #333;
+            pointer-events: none;
+        }
+
+        .currency-text { flex: 1; text-align: right; direction: ltr; pointer-events: none;}
+        .ar-name {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.8em;
+            margin-top: 3px;
+            direction: rtl; 
+            text-align: right;
+        }
+
+        .swap-row { display: flex; justify-content: center; margin: -5px 0 10px 0; position: relative; z-index: 1; }
+        .btn-swap {
+            width: 40px;
+            height: 40px; 
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--border);
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .btn-swap:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+            transform: rotate(180deg) scale(1.1);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        .footer-actions {
+            margin-top: 20px; 
+        }
+
+        .btn-convert {
+            width: 100%;
+            padding: 14px; 
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            color: #000;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 5px;
+            box-shadow: 0 5px 15px -5px var(--accent-glow);
+            transition: transform 0.2s, box-shadow 0.2s;
+            user-select: none;
+        }
+        .btn-convert:active { transform: scale(0.98); }
+
+        .result-box {
+            margin-top: 10px; 
+            padding-top: 15px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.5s;
+        }
+        .result-box.show { opacity: 1; transform: translateY(0); }
+
+        .dual-result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 10px;
+            width: 100%;
+        }
+
+        .rate-card {
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 15px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, border-color 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .rate-card.buy { border-color: rgba(46, 204, 113, 0.5); }
+        .rate-card.sell { border-color: rgba(231, 76, 60, 0.5); }
+
+        .rate-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        
+        .rate-value {
+            font-size: 1.4rem;
+            font-weight: 900;
+            font-family: var(--font-numbers);
+            direction: ltr;
+            line-height: 1.2;
+        }
+
+        .rate-card.buy .rate-value { color: #2ecc71; text-shadow: 0 0 10px rgba(46, 204, 113, 0.2); }
+        .rate-card.sell .rate-value { color: #e74c3c; text-shadow: 0 0 10px rgba(231, 76, 60, 0.2); }
+        
+        .single-result-container {
+            width: 100%;
+            padding: 10px 0;
+        }
+        
+        .result-amount {
+            font-size: 2.2rem; 
+            font-weight: 900;
+            color: var(--result-color);
+            line-height: 1.1;
+            margin-bottom: 2px;
+            text-shadow: 0 0 20px var(--accent-glow);
+            font-family: var(--font-numbers);
+            word-break: break-all;
+        }
+        .rate-display {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: var(--bg-input);
+            padding: 4px 12px;
+            border-radius: 50px;
+            border: 1px solid var(--border);
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .refresh-btn {
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-bottom: 15px;
+            align-self: flex-end;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            user-select: none;
+        }
+        .refresh-btn:hover { background: var(--accent); color: #000; }
+        .refresh-btn svg { width: 14px; height: 14px; pointer-events: none; }
+
+        .metal-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            user-select: none;
+        }
+        .metal-card.gold { border-color: #ffd700; }
+        .metal-card.silver { border-color: #c0c0c0; }
+        
+        .metal-icon { font-size: 2rem; margin-bottom: 10px; }
+        .metal-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 15px; }
+        .gold .metal-title { color: #ffd700; }
+        .silver .metal-title { color: #e0e0e0; }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(128,128,128,0.1);
+            font-family: var(--font-numbers);
+            font-weight: 600;
+        }
+        .price-row:last-child { border-bottom: none; }
+        .price-label { color: var(--text-muted); font-size: 0.9rem; }
+        .price-value { font-size: 1rem; color: var(--text-main); }
+
+        .calc-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .calc-row .input-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .loader {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0,0,0,0.3);
+            border-radius: 50%;
+            border-top-color: #000;
+            animation: spin 0.8s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--accent);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            transition: 0.4s;
+            z-index: 100000;
+            font-size: 0.85rem;
+            pointer-events: none;
+            text-align: center;
+        }
+        .toast.active { transform: translateX(-50%) translateY(0); }
+
+        .close-modal {
+            text-align: center;
+            padding: 15px;
+            color: var(--accent);
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 0px;
+            flex-shrink: 0;
+            user-select: none;
+        }
+        
+        .section-loader {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--text-muted);
+            min-height: 200px;
+        }
+        
+        @media (min-width: 400px) {
+            .brand-text { display: block; }
+        }
+
+        /* Debt Styles */
+        .auth-container {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .auth-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: var(--radius);
+            border: 2px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-main);
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+        .auth-btn.google {
+            border-color: #DB4437;
+            color: #DB4437;
+        }
+        .auth-btn.google:hover { background: rgba(219, 68, 55, 0.1); }
+        
+        .auth-divider {
+            margin: 20px 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            position: relative;
+        }
+        .auth-divider::before, .auth-divider::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: var(--border);
+        }
+        .auth-divider::before { right: 0; }
+        .auth-divider::after { left: 0; }
+
+        .auth-toggle {
+            color: var(--accent);
+            cursor: pointer;
+            text-decoration: underline;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            display: inline-block;
+        }
+
+        .debt-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+
+        .debt-controls {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+        }
+        .search-input {
+            flex: 1;
+        }
+        .add-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 10px var(--accent-glow);
+            flex-shrink: 0;
+        }
+
+        .signout-mini {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        .signout-mini:hover {
+            color: #e74c3c;
+            border-color: #e74c3c;
+            transform: rotate(10deg);
+        }
+
+        .debtor-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-bottom: 20px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .debtor-list::-webkit-scrollbar {
+            display: none;
+        }
+
+        .debtor-card {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+            position: relative;
+        }
+        .debtor-card:hover {
+            transform: translateX(-5px);
+            border-color: var(--accent);
+        }
+        
+        .debtor-info h3 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+            color: var(--text-main);
+            text-align: right;
+        }
+        
+        .debtor-amount {
+            font-family: var(--font-numbers);
+            font-weight: 900;
+            font-size: 1.3rem;
+            color: var(--accent);
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .currency-badge {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-left: 2px;
+        }
+        
+        .debtor-actions {
+            display: flex;
+            gap: 5px;
+            margin-right: auto;
+        }
+        .icon-btn {
+            background: rgba(128,128,128,0.1);
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 8px;
+            font-size: 1rem;
+            border-radius: 8px;
+            transition: color 0.2s, background 0.2s;
+        }
+        .icon-btn.edit:hover { color: var(--accent); background: var(--accent-glow); }
+        .icon-btn.delete:hover { color: #e74c3c; background: rgba(231, 76, 60, 0.1); }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid var(--accent);
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            transform: scale(0.8);
+            transition: transform 0.3s;
+        }
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+        .modal-header {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+            font-weight: 900;
+            text-align: center;
+            color: var(--accent);
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn-modal {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: var(--radius);
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-cancel {
+            background: var(--bg-input);
+            color: var(--text-muted);
+        }
+        .btn-save {
+            background: var(--accent);
+            color: #000;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .confirm-message {
+            font-size: 1.1rem;
+            color: var(--text-main);
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .btn-confirm-yes {
+            background: #e74c3c;
+            color: white;
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="header-left">
+            <span class="brand-text">Mintly Syria</span>
+        </div>
+        
+        <nav class="header-nav">
+            <button class="nav-btn active" onclick="switchView('debts', this)">الديون</button>
+            <button class="nav-btn" onclick="switchView('home', this)">عملات</button>
+            <button class="nav-btn" onclick="switchView('gold', this)">الذهب</button>
+        </nav>
+
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+            <span id="themeIcon">☀️</span>
+        </button>
+    </header>
+
+    <div class="app-container">
+
+        <!-- القسم 1: الديون -->
+        <div id="view-debts" class="view-section active-view">
+            <h1>سجل الديون</h1>
+            
+            <div id="debt-auth-view" class="auth-container">
+                <p style="margin-bottom:20px; color:var(--text-muted);">سجل دخولك لحفظ بياناتك ومزامنتها بين أجهزتك</p>
+                
+                <button class="auth-btn google" onclick="window.handleGoogleSignIn()">
+                    <svg width="20" height="20" viewBox="0 0 24 24">
+                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                    </svg>
+                    الدخول عبر Google
+                </button>
+
+                <div class="auth-divider">أو البريد الإلكتروني</div>
+
+                <div class="input-group">
+                    <input type="email" id="auth-email" class="styled-input" placeholder="البريد الإلكتروني">
+                </div>
+                <div class="input-group">
+                    <input type="password" id="auth-password" class="styled-input" placeholder="كلمة المرور">
+                </div>
+
+                <button class="btn-convert" id="auth-submit-btn" onclick="window.handleEmailAuth()">
+                    <span class="btn-text" id="auth-btn-text">تسجيل الدخول</span>
+                </button>
+
+                <div class="auth-toggle" onclick="window.toggleAuthMode()">ليس لديك حساب؟ إنشاء حساب جديد</div>
+            </div>
+
+            <div id="debt-dashboard-view" style="display:none;">
+                <div class="debt-header-row">
+                    <div class="debt-controls">
+                        <input type="text" id="debt-search" class="styled-input search-input" placeholder="بحث عن اسم..." oninput="window.filterDebts()">
+                        <button class="add-btn" onclick="window.openDebtModal()">+</button>
+                    </div>
+                    <button class="signout-mini" onclick="window.requestSignOut()" title="تسجيل الخروج">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    </button>
+                </div>
+
+                <div id="debt-list-container" class="debtor-list">
+                    <div class="empty-state">لا توجد ديون مسجلة حالياً</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- القسم 2: المحول -->
+        <div id="view-home" class="view-section">
+            <h1>محول العملات</h1>
+            
+            <div class="scrollable-area">
+                <div class="content-wrapper">
+                    <div class="input-group">
+                        <label>المبلغ (Amount)</label>
+                        <input type="number" id="amount" class="styled-input" value="100" placeholder="0.00" lang="en" inputmode="decimal">
+                    </div>
+
+                    <div class="input-group">
+                        <label>من (From)</label>
+                        <div class="custom-select-wrapper">
+                            <div class="custom-select" id="fromSelect">
+                                <div class="custom-select__trigger">
+                                    <span>اختر العملة</span>
+                                    <span class="arrow">▼</span>
+                                </div>
+                                <div class="custom-options"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="swap-row">
+                        <button class="btn-swap" id="swapBtn">⇄</button>
+                    </div>
+
+                    <div class="input-group">
+                        <label>إلى (To)</label>
+                        <div class="custom-select-wrapper">
+                            <div class="custom-select" id="toSelect">
+                                <div class="custom-select__trigger">
+                                    <span>اختر العملة</span>
+                                    <span class="arrow">▼</span>
+                                </div>
+                                <div class="custom-options"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-actions">
+                <button class="btn-convert" id="convertBtn">
+                    <span class="btn-text">تحويل</span>
+                    <div class="loader" id="loader"></div>
+                </button>
+
+                <div class="result-box" id="resultBox">
+                    
+                    <div id="dualResult" style="display: none; width: 100%;">
+                        <div class="dual-result-grid">
+                            <div class="rate-card sell">
+                                <span class="rate-label">سعر المبيع</span>
+                                <span class="rate-value" id="resSell">0.00</span>
+                            </div>
+                            <div class="rate-card buy">
+                                <span class="rate-label">سعر الشراء</span>
+                                <span class="rate-value" id="resBuy">0.00</span>
+                            </div>
+                        </div>
+                        <div class="rate-display" id="dualRateDisplay" lang="en">1 USD = --- USD</div>
+                    </div>
+
+                    <div id="singleResult" style="display: none; width: 100%;" class="single-result-container">
+                        <div class="result-amount" id="resultAmount" lang="en">0.00</div>
+                        <div class="rate-display" id="rateDisplay" lang="en">1 SYP = --- TRY</div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- القسم 3: الذهب -->
+        <div id="view-gold" class="view-section">
+            <div style="display:flex; flex-direction:column; width:100%;">
+                <div style="flex-shrink: 0;">
+                    <h1>أسعار المعادن</h1>
+                    
+                    <button class="refresh-btn" onclick="fetchGoldAndSilver()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                        <span>تحديث الآن</span>
+                    </button>
+                </div>
+
+                <div id="gold-loader-container" class="section-loader" style="display:none">
+                    <div class="loader" style="display:block; border-top-color:var(--accent); border-color:rgba(212, 160, 23, 0.3);"></div>
+                    <div style="margin-right:10px">جاري تحميل...</div>
+                </div>
+
+                <div class="scrollable-area">
+                    <div id="gold-content" style="display:none;">
+                        
+                        <div class="metal-card gold" style="border-color: var(--accent);">
+                            <div class="metal-title">حاسبة قيمة الذهب</div>
+                            
+                            <div class="calc-row">
+                                <div class="input-group">
+                                    <label>الوزن (غرام)</label>
+                                    <input type="number" id="calc-weight" class="styled-input" placeholder="مثال: 10" inputmode="decimal">
+                                </div>
+                                <div class="input-group">
+                                    <label>العيار</label>
+                                    <select id="calc-karat" class="styled-select">
+                                        <option value="24">24 (عالي)</option>
+                                        <option value="22" selected>22 (مستعمل)</option>
+                                        <option value="21">21 (سوري)</option>
+                                        <option value="18">18</option>
+                                        <option value="14">14</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="input-group">
+                                <label>العملة</label>
+                                <select id="calc-currency" class="styled-select">
+                                    <option value="SYP">ليرة سورية (SYP)</option>
+                                    <option value="USD">دولار أمريكي (USD)</option>
+                                    <option value="TRY">ليرة تركية (TRY)</option>
+                                </select>
+                            </div>
+
+                            <button class="btn-convert" onclick="calculateGoldValue()" style="margin-top:15px;">
+                                <span class="btn-text">احسب السعر</span>
+                            </button>
+
+                            <div class="result-box" id="calc-result-box" style="margin-top:15px; border-top:none; padding-top:5px;">
+                                <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:5px;">القيمة التقريبية:</div>
+                                <div class="result-amount" id="calc-result-amount" lang="en">0.00</div>
+                                <div class="rate-display" id="calc-currency-label" style="margin-top:5px;">SYP</div>
+                            </div>
+                        </div>
+
+                        <div class="metal-card gold">
+                            <div class="metal-icon">🥇</div>
+                            <div class="metal-title">أسعار السوق العالمية</div>
+                            
+                            <div class="price-row">
+                                <span class="price-label">أونصة (دولار)</span>
+                                <span class="price-value" id="gold-ounce-usd">---</span>
+                            </div>
+                            <div class="price-row">
+                                <span class="price-label">غرام 24 (دولار)</span>
+                                <span class="price-value" id="gold-gram-usd">---</span>
+                            </div>
+                            <div class="price-row" style="margin-top:5px; border-top:1px dashed var(--border); padding-top:5px;">
+                                <span class="price-label">أونصة (ليرة سورية)</span>
+                                <span class="price-value" id="gold-ounce-syp" style="color:var(--accent)">---</span>
+                            </div>
+                            <div class="price-row">
+                                <span class="price-label">غرام 21 (ليرة سورية)</span>
+                                <span class="price-value" id="gold-21-syp" style="color:var(--accent)">---</span>
+                            </div>
+                        </div>
+
+                        <div class="metal-card silver">
+                            <div class="metal-icon">🥈</div>
+                            <div class="metal-title">الفضة (Silver)</div>
+                            
+                            <div class="price-row">
+                                <span class="price-label">أونصة (دولار)</span>
+                                <span class="price-value" id="silver-ounce-usd">---</span>
+                            </div>
+                            <div class="price-row">
+                                <span class="price-label">غرام (دولار)</span>
+                                <span class="price-value" id="silver-gram-usd">---</span>
+                            </div>
+                        </div>
+                        
+                        <p style="text-align:center; font-size:0.7rem; color:var(--text-muted); margin-top:20px; line-height:1.6; padding-bottom: 20px;">
+                            * الأسعار تقريبية وقد تختلف قليلاً عن السوق المحلي.<br>
+                            * حاسبة الذهب تعتمد على السعر العالمي الفوري.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- نافذة إضافة/تعديل دين (Modal) -->
+    <div class="modal-overlay" id="debt-modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modal-title">إضافة دين جديد</div>
+            
+            <div class="input-group">
+                <label>اسم المقترض</label>
+                <input type="text" id="modal-name" class="styled-input" placeholder="الاسم">
+            </div>
+
+            <div class="input-group">
+                <label>المبلغ</label>
+                <input type="number" id="modal-amount" class="styled-input" placeholder="0.00">
+            </div>
+
+            <!-- قائمة العملات - سيتم تهيئتها بواسطة السكربت الثاني -->
+            <div class="input-group">
+                <label>العملة</label>
+                <div class="custom-select-wrapper" id="modal-currency-wrapper">
+                    <div class="custom-select" id="modalCurrencySelect">
+                        <div class="custom-select__trigger">
+                            <span>اختر العملة</span>
+                            <span class="arrow">▼</span>
+                        </div>
+                        <div class="custom-options"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-modal btn-cancel" onclick="window.closeDebtModal()">إلغاء</button>
+                <button class="btn-modal btn-save" onclick="window.saveDebt()">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد (Custom Confirm) -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal-content">
+            <div class="modal-header" id="confirm-title">تأكيد</div>
+            <p class="confirm-message" id="confirm-msg">هل أنت متأكد من تنفيذ هذه العملية؟</p>
+            <div class="modal-actions">
+                <button class="btn-modal btn-cancel" onclick="window.closeConfirm()">لا</button>
+                <button class="btn-modal btn-save btn-confirm-yes" id="confirm-yes-btn">نعم، تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">رسالة تنبيه</div>
+
+    <!-- Script 1: Original Converter Logic -->
+    <script>
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const iconSpan = document.getElementById('themeIcon');
+            iconSpan.textContent = theme === 'dark' ? '🌙' : '☀️';
+        }
+
+        // === مصدر العملات للمحول (مستقل) ===
+        const allowedCurrencies = {
+            'SYP': { name: 'ليرة سورية', flag: 'https://flagcdn.com/w40/sy.png' },
+            'TRY': { name: 'ليرة تركية', flag: 'https://flagcdn.com/w40/tr.png' },
+            'USD': { name: 'دولار أمريكي', flag: 'https://flagcdn.com/w40/us.png' }
+        };
+
+        let selectedFrom = 'USD'; 
+        let selectedTo = 'SYP'; 
+        let cachedRates = {}; 
+        let currentGoldPriceUsdPerGram = 0; 
+
+        const amountInput = document.getElementById('amount');
+        const convertBtn = document.getElementById('convertBtn');
+        const swapBtn = document.getElementById('swapBtn');
+        const loader = document.getElementById('loader');
+        const btnText = document.querySelector('.btn-text');
+        const resultBox = document.getElementById('resultBox');
+        
+        const singleResultDiv = document.getElementById('singleResult');
+        const dualResultDiv = document.getElementById('dualResult');
+        const resultAmount = document.getElementById('resultAmount');
+        const resBuy = document.getElementById('resBuy');
+        const resSell = document.getElementById('resSell');
+        const rateDisplay = document.getElementById('rateDisplay');
+        const dualRateDisplay = document.getElementById('dualRateDisplay');
+        const toast = document.getElementById('toast');
+
+        const API_ENDPOINTS = [
+            "https://api.exchangerate-api.com/v4/latest/USD", 
+            "https://open.er-api.com/v6/latest/USD"
+        ];
+
+        async function fetchRatesWithFallback() {
+            for (const apiUrl of API_ENDPOINTS) {
+                try {
+                    const response = await fetch(apiUrl, { cache: 'no-store' });
+                    if (!response.ok) throw new Error("Network response was not ok");
+                    const data = await response.json();
+                    if (data.rates) {
+                        return data.rates;
+                    }
+                } catch (error) {
+                    console.warn(`API Error from ${apiUrl}, trying next...`);
+                    continue;
+                }
+            }
+            return null;
+        }
+
+        function switchView(viewName, btnElement) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active-view'));
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(`view-${viewName}`).classList.add('active-view');
+            
+            if(btnElement) {
+                btnElement.classList.add('active');
+            } else {
+                const index = ['debts', 'home', 'gold'].indexOf(viewName);
+                if(index >= 0) document.querySelectorAll('.nav-btn')[index].classList.add('active');
+            }
+
+            if(viewName === 'gold') {
+                fetchGoldAndSilver();
+            }
+            
+            if(viewName === 'debts' && window.checkDebtAuthView) {
+                window.checkDebtAuthView();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // تهيئة القوائم للمحول فقط
+            initConverterSelects();
+            
+            convertBtn.addEventListener('click', performConvert);
+            amountInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') performConvert();
+            });
+            swapBtn.addEventListener('click', () => {
+                swapBtn.style.transform = "rotate(180deg) scale(1.1)";
+                setTimeout(() => swapBtn.style.transform = "rotate(0deg) scale(1)", 300);
+                const temp = selectedFrom;
+                selectOption('fromSelect', selectedTo);
+                selectOption('toSelect', temp);
+                performConvert();
+            });
+        });
+
+        function initConverterSelects() {
+            const codes = Object.keys(allowedCurrencies);
+            
+            const createListHTML = () => {
+                let closeBtn = `<div class="close-modal">✕ إغلاق</div>`;
+                let list = codes.map(code => {
+                    const currency = allowedCurrencies[code];
+                    return `<span class="custom-option" data-value="${code}">
+                            <img src="${currency.flag}" class="flag-icon">
+                            <div class="currency-text"><strong>${code}</strong> <span class="ar-name">${currency.name}</span></div>
+                        </span>`;
+                }).join('');
+                return closeBtn + list;
+            };
+
+            const listHTML = createListHTML();
+            setupCustomSelect('fromSelect', listHTML, (val) => { selectedFrom = val; });
+            setupCustomSelect('toSelect', listHTML, (val) => { selectedTo = val; });
+
+            // إزالة الاستدعاء الخاص بالمودال لمنع التداخل
+            // window.setupModalSelect(listHTML, (val) => { window.setModalCurrency(val); });
+
+            setTimeout(() => {
+                selectOption('fromSelect', 'USD');
+                selectOption('toSelect', 'SYP');
+            }, 100);
+        }
+
+        function setupCustomSelect(elementId, htmlContent, callback) {
+            const wrapper = document.getElementById(elementId);
+            const trigger = wrapper.querySelector('.custom-select__trigger span:first-child');
+            const optionsContainer = wrapper.querySelector('.custom-options');
+            optionsContainer.innerHTML = htmlContent;
+
+            const closeModal = () => {
+                wrapper.classList.remove('open');
+                wrapper.parentElement.style.zIndex = 1;
+            };
+
+            const openModal = () => {
+                wrapper.classList.add('open');
+                wrapper.parentElement.style.zIndex = 1000;
+            };
+
+            wrapper.querySelector('.custom-select__trigger').addEventListener('click', function(e) {
+                e.stopPropagation();
+                document.querySelectorAll('.custom-select').forEach(el => {
+                    if (el !== wrapper) {
+                        el.classList.remove('open');
+                        el.parentElement.style.zIndex = 1;
+                    }
+                });
+                if (wrapper.classList.contains('open')) closeModal();
+                else openModal();
+            });
+
+            wrapper.querySelector('.close-modal').addEventListener('click', closeModal);
+
+            wrapper.querySelectorAll('.custom-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const value = this.getAttribute('data-value');
+                    const currencyData = allowedCurrencies[value];
+                    const imgSrc = currencyData.flag;
+
+                    trigger.innerHTML = `
+                        <div style="display:flex; align-items:center;">
+                            <img src="${imgSrc}" class="flag-icon" style="width:18px; height:13px; margin-left:8px;">
+                            ${value} - ${currencyData.name}
+                        </div>
+                    `;
+                    callback(value);
+                    closeModal();
+                });
+            });
+        }
+
+        function selectOption(elementId, code) {
+            const wrapper = document.getElementById(elementId);
+            const option = wrapper.querySelector(`.custom-option[data-value="${code}"]`);
+            if (option) option.click();
+        }
+
+        window.addEventListener('click', function(e) {
+            if (!e.target.closest('.custom-select')) {
+                document.querySelectorAll('.custom-select').forEach(el => {
+                    el.classList.remove('open');
+                    el.parentElement.style.zIndex = 1;
+                });
+            }
+        });
+
+        async function performConvert() {
+            const amount = parseFloat(amountInput.value);
+            if (isNaN(amount) || amount <= 0) {
+                showToast("الرجاء إدخال مبلغ صحيح");
+                return;
+            }
+
+            resultBox.classList.remove('show');
+            setLoading(true);
+
+            try {
+                const rates = await fetchRatesWithFallback();
+                
+                if (rates) {
+                    cachedRates = rates;
+                    const rateFrom = rates[selectedFrom] || 1;
+                    const rateTo = rates[selectedTo] || 1;
+                    const conversionRate = rateTo / rateFrom;
+                    const totalMarket = amount * conversionRate;
+
+                    setTimeout(() => {
+                        const isConvertingFromUSD = (selectedFrom === 'USD' && selectedTo !== 'USD');
+
+                        if (isConvertingFromUSD) {
+                            singleResultDiv.style.display = 'none';
+                            dualResultDiv.style.display = 'block';
+
+                            let spreadPercentage = 0.01; 
+
+                            if (selectedTo === 'SYP') {
+                                spreadPercentage = 0.025; 
+                            } else if (selectedTo === 'TRY') {
+                                spreadPercentage = 0.015; 
+                            }
+                            
+                            const totalSell = totalMarket * (1 - spreadPercentage/2);
+                            const totalBuy = totalMarket * (1 + spreadPercentage/2);
+
+                            const formatNum = (num) => new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+                            
+                            resSell.textContent = formatNum(totalSell);
+                            resBuy.textContent = formatNum(totalBuy);
+                            
+                            const lowRate = conversionRate * (1 - spreadPercentage/2);
+                            const highRate = conversionRate * (1 + spreadPercentage/2);
+                            dualRateDisplay.textContent = `1 ${selectedFrom} ≈ ${lowRate.toFixed(5)} - ${highRate.toFixed(5)} ${selectedTo}`;
+
+                        } else {
+                            singleResultDiv.style.display = 'block';
+                            dualResultDiv.style.display = 'none';
+                            animateResult(totalMarket, conversionRate);
+                        }
+                        
+                        resultBox.classList.add('show');
+                    }, 200);
+                } else {
+                    showToast("فشل جلب البيانات من جميع المصادر");
+                }
+            } catch (error) {
+                console.error(error);
+                showToast("خطأ في الاتصال. حاول مرة أخرى.");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function animateResult(targetValue, rate) {
+            rateDisplay.textContent = `1 ${selectedFrom} = ${rate.toFixed(5)} ${selectedTo}`;
+            
+            const duration = 1000;
+            const startValue = 0;
+            const startTime = performance.now();
+
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                const currentVal = startValue + (targetValue - startValue) * ease;
+                
+                const formatted = new Intl.NumberFormat('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(currentVal);
+                
+                resultAmount.textContent = formatted;
+                if (progress < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
+
+        function setLoading(isLoading) {
+            if (isLoading) {
+                convertBtn.disabled = true;
+                btnText.style.display = 'none';
+                loader.style.display = 'block';
+            } else {
+                convertBtn.disabled = false;
+                btnText.style.display = 'block';
+                loader.style.display = 'none';
+            }
+        }
+
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add('active');
+            setTimeout(() => toast.classList.remove('active'), 3000);
+        }
+
+        function calculateGoldValue() {
+            const weight = parseFloat(document.getElementById('calc-weight').value);
+            const karat = parseInt(document.getElementById('calc-karat').value);
+            const targetCurrency = document.getElementById('calc-currency').value;
+            
+            if (!weight || weight <= 0) {
+                showToast("الرجاء إدخال الوزن بالغرام");
+                return;
+            }
+
+            if (currentGoldPriceUsdPerGram === 0) {
+                showToast("جاري تحديث أسعار الذهب، يرجى الانتظار لحظة والمحاولة مرة أخرى");
+                fetchGoldAndSilver();
+                return;
+            }
+
+            const price24kUsd = currentGoldPriceUsdPerGram;
+            const priceKaratUsd = price24kUsd * (karat / 24);
+
+            let exchangeRate = 1;
+            let currencySymbol = "$";
+
+            if (targetCurrency === 'SYP') {
+                exchangeRate = cachedRates['SYP'];
+                currencySymbol = "ل.س";
+            } else if (targetCurrency === 'TRY') {
+                exchangeRate = cachedRates['TRY'];
+                currencySymbol = "₺";
+            } else {
+                currencySymbol = "$";
+            }
+
+            const totalValue = weight * priceKaratUsd * exchangeRate;
+            const resultBox = document.getElementById('calc-result-box');
+            const resultAmount = document.getElementById('calc-result-amount');
+            const currencyLabel = document.getElementById('calc-currency-label');
+
+            let formattedValue;
+            if (targetCurrency === 'SYP') {
+                formattedValue = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(totalValue);
+            } else {
+                formattedValue = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(totalValue);
+            }
+
+            resultAmount.textContent = formattedValue;
+            currencyLabel.textContent = targetCurrency;
+
+            resultBox.classList.add('show');
+        }
+
+        async function fetchGoldAndSilver() {
+            const loaderContainer = document.getElementById('gold-loader-container');
+            const content = document.getElementById('gold-content');
+            
+            loaderContainer.style.display = 'flex';
+            content.style.display = 'none';
+
+            let goldUsdPerOunce = null;
+            let silverUsdPerOunce = null;
+
+            try {
+                let rates = cachedRates;
+                if (!rates || !rates['SYP']) {
+                    rates = await fetchRatesWithFallback();
+                    cachedRates = rates;
+                }
+
+                if (rates) {
+                    goldUsdPerOunce = rates['XAU'];
+                    silverUsdPerOunce = rates['XAG'];
+                }
+
+                if (!goldUsdPerOunce) {
+                    try {
+                        const paxgRes = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT');
+                        const paxgData = await paxgRes.json();
+                        goldUsdPerOunce = parseFloat(paxgData.price);
+                    } catch (e) { }
+                }
+
+                if (goldUsdPerOunce && rates['SYP']) {
+                    currentGoldPriceUsdPerGram = goldUsdPerOunce / 31.1035;
+
+                    const sypRate = rates['SYP'];
+                    const goldUsdPerGram = goldUsdPerOunce / 31.1035;
+                    const goldSypPerOunce = goldUsdPerOunce * sypRate;
+                    const goldSypPerGram = goldSypPerOunce / 31.1035;
+                    const gold21SypPerGram = goldSypPerGram * (21/24);
+
+                    document.getElementById('gold-ounce-usd').textContent = `$${goldUsdPerOunce.toLocaleString(undefined, {minimumFractionDigits:2})}`;
+                    document.getElementById('gold-gram-usd').textContent = `$${goldUsdPerGram.toFixed(2)}`;
+                    
+                    document.getElementById('gold-ounce-syp').textContent = goldSypPerOunce.toLocaleString('en-US', {maximumFractionDigits:0});
+                    document.getElementById('gold-21-syp').textContent = gold21SypPerGram.toLocaleString('en-US', {maximumFractionDigits:0});
+
+                    if (silverUsdPerOunce) {
+                        const silverUsdPerGram = silverUsdPerOunce / 31.1035;
+                        document.getElementById('silver-ounce-usd').textContent = `$${silverUsdPerOunce.toFixed(2)}`;
+                        document.getElementById('silver-gram-usd').textContent = `$${silverUsdPerGram.toFixed(3)}`;
+                        document.querySelector('.metal-card.silver').style.display = 'block';
+                    } else {
+                        document.querySelector('.metal-card.silver').style.display = 'none';
+                    }
+
+                    loaderContainer.style.display = 'none';
+                    content.style.display = 'block';
+                } else {
+                    throw new Error("Rates not found");
+                }
+
+            } catch (error) {
+                loaderContainer.style.display = 'none';
+                content.style.display = 'block';
+                showToast("فشل تحديث أسعار المعادن");
+                console.error(error);
+            }
+        }
+    </script>
+
+    <!-- Script 2: Firebase & Debt Manager Logic (Independent) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, where, onSnapshot, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // Firebase Config
+        const firebaseConfig = {
+            apiKey: "AIzaSyCEw7IcDBVpyBdtL8p1SZ_gWQvRSU2U00U",
+            authDomain: "dion-fe28a.firebaseapp.com",
+            projectId: "dion-fe28a",
+            storageBucket: "dion-fe28a.firebasestorage.app",
+            messagingSenderId: "128644354151",
+            appId: "1:128644354151:web:59940c9f5277fafc7b44c2",
+            measurementId: "G-SB3BGQF0TF"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        // === مصدر العملات لنظام الديون (مستقل تماماً - المكان الثاني) ===
+        const debtCurrencies = {
+            'SYP': { name: 'ليرة سورية', flag: 'https://flagcdn.com/w40/sy.png' },
+            'TRY': { name: 'ليرة تركية', flag: 'https://flagcdn.com/w40/tr.png' },
+            'USD': { name: 'دولار أمريكي', flag: 'https://flagcdn.com/w40/us.png' }
+        };
+
+        // State Variables
+        let isLoginMode = true; 
+        let currentEditId = null;
+        let unsubscribe = null;
+        let modalCurrencyCode = 'SYP'; 
+        let confirmCallback = null;
+
+        // --- Custom Confirm Modal Logic ---
+        
+        window.showConfirm = function(message, title, onConfirm) {
+            document.getElementById('confirm-title').textContent = title || "تأكيد العملية";
+            document.getElementById('confirm-msg').textContent = message;
+            confirmCallback = onConfirm;
+            document.getElementById('confirm-modal').classList.add('active');
+        };
+
+        window.closeConfirm = function() {
+            document.getElementById('confirm-modal').classList.remove('active');
+            confirmCallback = null;
+        };
+
+        document.getElementById('confirm-yes-btn').addEventListener('click', () => {
+            if (confirmCallback) confirmCallback();
+            window.closeConfirm();
+        });
+
+        // --- Auth Logic ---
+        
+        function checkAuthView() {
+            const user = auth.currentUser;
+            const authView = document.getElementById('debt-auth-view');
+            const dashboardView = document.getElementById('debt-dashboard-view');
+
+            if (user) {
+                authView.style.display = 'none';
+                dashboardView.style.display = 'block';
+                loadDebts(user.uid);
+            } else {
+                authView.style.display = 'block';
+                dashboardView.style.display = 'none';
+                if (unsubscribe) unsubscribe();
+            }
+        }
+
+        window.checkDebtAuthView = checkAuthView;
+
+        window.toggleAuthMode = function() {
+            isLoginMode = !isLoginMode;
+            const btnText = document.getElementById('auth-btn-text');
+            const toggleText = document.querySelector('.auth-toggle');
+            
+            if (isLoginMode) {
+                btnText.textContent = "تسجيل الدخول";
+                toggleText.textContent = "ليس لديك حساب؟ إنشاء حساب جديد";
+            } else {
+                btnText.textContent = "إنشاء حساب جديد";
+                toggleText.textContent = "لديك حساب بالفعل؟ تسجيل الدخول";
+            }
+        };
+
+        window.handleGoogleSignIn = async function() {
+            try {
+                await signInWithPopup(auth, provider);
+                showToast("تم تسجيل الدخول بنجاح");
+                checkAuthView();
+            } catch (error) {
+                console.error(error);
+                showToast("حدث خطأ في تسجيل الدخول");
+            }
+        };
+
+        window.handleEmailAuth = async function() {
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+
+            if (!email || !password) {
+                showToast("الرجاء ملء جميع الحقول");
+                return;
+            }
+
+            try {
+                if (isLoginMode) {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    showToast("تم تسجيل الدخول");
+                } else {
+                    await createUserWithEmailAndPassword(auth, email, password);
+                    showToast("تم إنشاء الحساب وتسجيل الدخول");
+                }
+                checkAuthView();
+            } catch (error) {
+                console.error(error);
+                if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+                    showToast("البريد الإلكتروني أو كلمة المرور غير صحيحة");
+                } else if (error.code === 'auth/email-already-in-use') {
+                    showToast("البريد الإلكتروني مستخدم بالفعل");
+                } else {
+                    showToast("حدث خطأ: " + error.message);
+                }
+            }
+        };
+
+        window.requestSignOut = function() {
+            window.showConfirm(
+                "هل أنت متأكد من تسجيل الخروج؟ ستفقد الوصول لبياناتك حتى تسجل الدخول مرة أخرى.",
+                "تسجيل الخروج",
+                performSignOut
+            );
+        };
+
+        function performSignOut() {
+            signOut(auth).then(() => {
+                showToast("تم تسجيل الخروج");
+                checkAuthView();
+            });
+        }
+
+        // --- Debt Logic ---
+
+        function loadDebts(uid) {
+            const q = query(collection(db, "users", uid, "debts"));
+            
+            unsubscribe = onSnapshot(q, (snapshot) => {
+                const listContainer = document.getElementById('debt-list-container');
+                listContainer.innerHTML = "";
+                
+                if (snapshot.empty) {
+                    listContainer.innerHTML = '<div class="empty-state">لا توجد ديون مسجلة حالياً</div>';
+                    return;
+                }
+
+                snapshot.forEach(doc => {
+                    const debt = doc.data();
+                    const card = document.createElement('div');
+                    card.className = 'debtor-card';
+                    card.setAttribute('data-name', debt.name); 
+                    
+                    const currencyData = debtCurrencies[debt.currency];
+                    const currencySymbol = currencyData ? currencyData.name.split(' ')[0] : debt.currency;
+                    const flagUrl = currencyData ? currencyData.flag : '';
+
+                    card.innerHTML = `
+                        <div class="debtor-info">
+                            <h3>${debt.name}</h3>
+                        </div>
+                        <div class="debtor-amount">
+                             <span class="currency-badge"><img src="${flagUrl}" style="width:16px; border-radius:2px; vertical-align:middle; display:${flagUrl?'inline-block':'none'}"> ${currencySymbol}</span>
+                             <span dir="ltr">${debt.amount}</span>
+                        </div>
+                        <div class="debtor-actions">
+                            <button class="icon-btn edit" onclick="window.editDebt('${doc.id}', '${debt.name}', ${debt.amount}, '${debt.currency}')">✎</button>
+                            <button class="icon-btn delete" onclick="window.requestDeleteDebt('${doc.id}')">🗑</button>
+                        </div>
+                    `;
+                    listContainer.appendChild(card);
+                });
+            });
+        }
+
+        window.requestDeleteDebt = function(id) {
+            window.showConfirm(
+                "هل تريد حذف هذا السجل نهائياً؟ لا يمكن التراجع عن هذا الإجراء.",
+                "حذف السجل",
+                () => executeDeleteDebt(id)
+            );
+        };
+
+        function executeDeleteDebt(id) {
+            const user = auth.currentUser;
+            if (user) {
+                deleteDoc(doc(db, "users", user.uid, "debts", id))
+                    .then(() => showToast("تم الحذف بنجاح"))
+                    .catch(() => showToast("فشل الحذف"));
+            }
+        }
+
+        window.editDebt = function(id, name, amount, currency) {
+            currentEditId = id;
+            document.getElementById('modal-title').textContent = "تعديل الدين";
+            document.getElementById('modal-name').value = name;
+            document.getElementById('modal-amount').value = amount;
+            
+            setModalCurrency(currency);
+
+            document.getElementById('debt-modal').classList.add('active');
+        };
+
+        window.filterDebts = function() {
+            const query = document.getElementById('debt-search').value.toLowerCase();
+            const cards = document.querySelectorAll('.debtor-card');
+            
+            cards.forEach(card => {
+                const name = card.getAttribute('data-name').toLowerCase();
+                if (name.includes(query)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        };
+
+        // --- Modal Logic (مستقل) ---
+
+        function initDebtModalSelect() {
+            const wrapper = document.getElementById('modalCurrencySelect');
+            if(!wrapper) return;
+            const trigger = wrapper.querySelector('.custom-select__trigger span:first-child');
+            const optionsContainer = wrapper.querySelector('.custom-options');
+
+            // إنشاء القائمة من مصدر الديون المستقل
+            let closeBtn = `<div class="close-modal">✕ إغلاق</div>`;
+            let list = Object.keys(debtCurrencies).map(code => {
+                const currency = debtCurrencies[code];
+                return `<span class="custom-option" data-value="${code}">
+                        <img src="${currency.flag}" class="flag-icon">
+                        <div class="currency-text"><strong>${code}</strong> <span class="ar-name">${currency.name}</span></div>
+                    </span>`;
+            }).join('');
+            optionsContainer.innerHTML = closeBtn + list;
+
+            const closeModal = () => {
+                wrapper.classList.remove('open');
+                wrapper.parentElement.style.zIndex = 1;
+            };
+
+            const openModal = () => {
+                wrapper.classList.add('open');
+                wrapper.parentElement.style.zIndex = 2001;
+            };
+
+            wrapper.querySelector('.custom-select__trigger').addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (wrapper.classList.contains('open')) closeModal();
+                else openModal();
+            });
+
+            wrapper.querySelector('.close-modal').addEventListener('click', closeModal);
+
+            wrapper.querySelectorAll('.custom-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const value = this.getAttribute('data-value');
+                    const currencyData = debtCurrencies[value];
+                    const imgSrc = currencyData.flag;
+
+                    trigger.innerHTML = `
+                        <div style="display:flex; align-items:center;">
+                            <img src="${imgSrc}" class="flag-icon" style="width:18px; height:13px; margin-left:8px;">
+                            ${value} - ${currencyData.name}
+                        </div>
+                    `;
+                    setModalCurrency(value);
+                    closeModal();
+                });
+            });
+        }
+
+        window.setModalCurrency = function(code) {
+            modalCurrencyCode = code;
+            const wrapper = document.getElementById('modalCurrencySelect');
+            const trigger = wrapper.querySelector('.custom-select__trigger span:first-child');
+            const currencyData = debtCurrencies[code];
+            
+            trigger.innerHTML = `
+                <div style="display:flex; align-items:center;">
+                    <img src="${currencyData.flag}" class="flag-icon" style="width:18px; height:13px; margin-left:8px;">
+                    ${code} - ${currencyData.name}
+                </div>
+            `;
+        };
+
+        window.openDebtModal = function() {
+            currentEditId = null;
+            document.getElementById('modal-title').textContent = "إضافة دين جديد";
+            document.getElementById('modal-name').value = "";
+            document.getElementById('modal-amount').value = "";
+            setModalCurrency('SYP');
+            document.getElementById('debt-modal').classList.add('active');
+        };
+
+        window.closeDebtModal = function() {
+            document.getElementById('debt-modal').classList.remove('active');
+        };
+
+        window.saveDebt = async function() {
+            const name = document.getElementById('modal-name').value;
+            const amount = parseFloat(document.getElementById('modal-amount').value);
+            const currency = modalCurrencyCode;
+
+            if (!name || isNaN(amount) || amount <= 0) {
+                showToast("الرجاء إدخال اسم ومبلغ صحيح");
+                return;
+            }
+
+            const user = auth.currentUser;
+            if (!user) return;
+
+            try {
+                if (currentEditId) {
+                    const docRef = doc(db, "users", user.uid, "debts", currentEditId);
+                    await updateDoc(docRef, { name, amount, currency });
+                    showToast("تم التعديل بنجاح");
+                } else {
+                    await addDoc(collection(db, "users", user.uid, "debts"), {
+                        name,
+                        amount,
+                        currency,
+                        createdAt: new Date()
+                    });
+                    showToast("تمت الإضافة بنجاح");
+                }
+                closeDebtModal();
+            } catch (error) {
+                console.error(error);
+                showToast("فشل الحفظ");
+            }
+        };
+
+        // تهيئة قائمة الديون عند بدء التشغيل
+        initDebtModalSelect();
+
+        // Listen for auth changes globally
+        onAuthStateChanged(auth, (user) => {
+            const debtsView = document.getElementById('view-debts');
+            if (debtsView.classList.contains('active-view')) {
+                checkAuthView();
+            }
+        });
+
+    </script>
+</body>
+</html>
